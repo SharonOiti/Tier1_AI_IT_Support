@@ -1,0 +1,64 @@
+# knowledge_base.py
+"""
+Knowledge Base for Tier 1 IT Support
+
+This script combines:
+1. A static FAQ (from ai_chatbot.py) that simulates quick Tier 1 support answers.
+2. A ticket log (from pandas DataFrame) that tracks resolved issues, resolutions, and time taken.
+
+Together, they form a hybrid knowledge base system:
+- FAQ gives instant reference answers.
+- Ticket log provides real-world history and analytics.
+
+Author: Sharon
+"""
+
+import pandas as pd
+from ai_chatbot import ask_support  # Import our chatbot FAQ function
+
+# -------------------------------
+# Step 1: Ticket Data (Simulated Log)
+# -------------------------------
+tickets = [
+    {"User": "John", "Issue_Type": "Password Reset", "Resolution": "Guided user to reset via Windows GUI", "Duration_Min": 5},
+    {"User": "Sarah", "Issue_Type": "Printer Offline", "Resolution": "Restarted printer & checked drivers", "Duration_Min": 10},
+    {"User": "Alex", "Issue_Type": "Wi-Fi Not Working", "Resolution": "Rebooted router & reconnected device", "Duration_Min": 8}
+]
+
+# Convert tickets into DataFrame for structured storage
+df = pd.DataFrame(tickets)
+
+# -------------------------------
+# Step 2: Display Knowledge Base
+# -------------------------------
+print("\n📘 Tier 1 IT Support Knowledge Base\n")
+print(df.to_string(index=False))  # Display table cleanly without index numbers
+
+# -------------------------------
+# Step 3: Analytics for Managers / Support Leads
+# -------------------------------
+print("\n📊 Analytics Summary\n")
+
+# Average resolution time
+avg_duration = df["Duration_Min"].mean()
+print(f"Average Resolution Time: {avg_duration:.2f} minutes")
+
+# Most common issue type (in real data, you'd group counts)
+common_issues = df["Issue_Type"].value_counts().idxmax()
+print(f"Most Common Issue Type: {common_issues}")
+
+# Longest resolution
+slowest_case = df.loc[df["Duration_Min"].idxmax()]
+print(f"Longest Resolution: {slowest_case['Issue_Type']} "
+      f"for {slowest_case['User']} "
+      f"({slowest_case['Duration_Min']} minutes)")
+
+# -------------------------------
+# Step 4: Integrate FAQ Responses
+# -------------------------------
+print("\n🤖 AI FAQ Solutions\n")
+
+for issue in df["Issue_Type"].unique():  # Loop through unique issues
+    solution = ask_support(issue)  # Pull from chatbot
+    print(f"Issue: {issue}")
+    print(f"Suggested Solution: {solution}\n{'-'*50}")
